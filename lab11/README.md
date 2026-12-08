@@ -24,9 +24,9 @@ also cover maximum flow from the November 12 lecture.
 | `network_flow.py` | One implementation TODO (Part 3) |
 | `lab_checks.py` | Provided checks |
 
-- [ ] Build the knapsack table and recover the selected items.
-- [ ] Build the LCS table and recover a common subsequence.
-- [ ] Find a maximum flow and the matching minimum cut.
+- [x] Build the knapsack table and recover the selected items.
+- [x] Build the LCS table and recover a common subsequence.
+- [x] Find a maximum flow and the matching minimum cut.
 
 ### From recursion to a table
 
@@ -101,13 +101,14 @@ skipping the item, the value for taking it, and the resulting cell value.
 
 | Cell | Skip | Take | Result |
 |---|---|---|---|
-| `dp[2][5]` | TODO | TODO | TODO |
-| `dp[2][10]` | TODO | TODO | TODO |
-| `dp[3][10]` | TODO | TODO | TODO |
+| `dp[2][5]` | 0 | 20 | 20 |
+| `dp[2][10]` | 30 | 20 | 30 |
+| `dp[3][10]` | 30 | 40 | 40 |
 
 Which items produce the final answer? Give their total weight and value.
 
-**TODO**
+**Answer 1.1:** Items 2 and 3 are selected. Their total weight is
+$5 + 5 = 10$, and their total value is $20 + 20 = 40$.
 
 ### Recover the selected items
 
@@ -143,18 +144,27 @@ Keep all inputs unchanged.
 1.  Derive the time and space bounds for building the table in terms of `n`
     and `W`. Give the traceback time separately.
 
-    **TODO**
+    **Answer:** Filling the table takes $O(nW)$ time and $O(nW)$ space, since
+    there are $(n+1)(W+1)$ cells, each computed in $O(1)$. The traceback takes
+    $O(n)$ time because it moves up one row per item.
 
 2.  A positive capacity stored in `b` binary bits can be as large as
     `2^b - 1`. Why is the table algorithm called *pseudo-polynomial*? What
     happens to its number of columns as `b` grows?
 
-    **TODO**
+    **Answer:** The running time is $O(nW)$, which depends on the numeric value
+    $W$ rather than on the number of bits. With $b$ bits, $W$ can be
+    $2^b - 1$, so the table has about $2^b$ columns. Each extra bit doubles the
+    work, which is exponential in the input size even though the algorithm is
+    polynomial in $n$ and $W$.
 
 3.  Memoization would instead start at `dp[n][W]` and save only the cells
     that the recursion reaches. Give one advantage of each approach.
 
-    **TODO**
+    **Answer:** Memoization computes only the subproblems that the recursion
+    reaches, which can be far fewer than $nW$ cells. Tabulation has no
+    recursion, so it avoids deep call stacks and call overhead, and its loops
+    make the time and memory use easy to predict.
 
 ---
 
@@ -229,7 +239,21 @@ made, and any character recorded. Stop when either index reaches zero.
 Give the final subsequence. Explain the move from `(3, 4)` using the two
 neighboring values.
 
-**TODO**
+**Answer 2.1:**
+
+- $(4, 5)$: `x[3]` = `B` and `y[4]` = `B` match. Record `B` and move diagonally
+  to $(3, 4)$.
+- $(3, 4)$: `x[2]` = `C` and `y[3]` = `A` differ. The up neighbor
+  $c[2][4] = 1$ is smaller than the left neighbor $c[3][3] = 2$, so move left
+  to $(3, 3)$ and record nothing.
+- $(3, 3)$: `C` and `C` match. Record `C` and move diagonally to $(2, 2)$.
+- $(2, 2)$: `x[1]` = `B` and `y[1]` = `D` differ. The up neighbor
+  $c[1][2] = 0$ is smaller than the left neighbor $c[2][1] = 1$, so move left
+  to $(2, 1)$.
+- $(2, 1)$: `B` and `B` match. Record `B` and move diagonally to $(1, 0)$,
+  which stops the traceback.
+
+The recorded letters, reversed, give the LCS **BCB**.
 
 ### 2.2 Implementation and analysis
 
@@ -244,12 +268,15 @@ Empty input strings are valid and have an empty LCS. Keep inputs unchanged.
 1.  For strings of lengths `m` and `n`, derive the table's time and space
     bounds and the traceback time.
 
-    **TODO**
+    **Answer:** The table has $(m+1)(n+1)$ cells, so it takes $\Theta(mn)$ time
+    and $\Theta(mn)$ space. Each traceback step decreases $i$ or $j$, so the
+    traceback takes $O(m + n)$ time.
 
 2.  If we only needed the length, which rows would we need to keep while
     computing a new row?
 
-    **TODO**
+    **Answer:** Row $i$ depends only on row $i-1$ and the cell to its left, so
+    two rows are enough. That reduces the space to $O(n)$ instead of $O(mn)$.
 
 ---
 
@@ -321,14 +348,16 @@ Use the lecture network with `s = 0`, `A = 1`, `B = 2`, and `t = 3`:
 | Round | Path | Bottleneck | Total flow |
 |---|---|---|---|
 | 1 | `s -> A -> t` | 7 | 7 |
-| 2 | TODO | TODO | TODO |
-| 3 | TODO | TODO | TODO |
+| 2 | `s -> B -> t` | 8 | 15 |
+| 3 | `s -> A -> B -> t` | 2 | 17 |
 
 After round 3, BFS cannot reach `t`. Which vertices can it reach? Use them
 as `S`. List the edges from `S` to `T` and add their capacities. How does
 this compare with the total flow?
 
-**TODO**
+**Answer 3.1:** BFS reaches $S = \{s, A, B\}$, and $T = \{t\}$. The edges from
+$S$ to $T$ are $A \to t$ with capacity 7 and $B \to t$ with capacity 10. Their
+total is $7 + 10 = 17$, which equals the total flow of 17.
 
 ### 3.2 Implementation and analysis
 
@@ -341,19 +370,27 @@ flow matrix. Keep `capacity` unchanged.
 1.  Why do we add `b` to `residual[v][u]`? What can go wrong without
     backward edges?
 
-    **TODO**
+    **Answer:** The backward edge lets a later path undo flow that an earlier
+    path sent along $u \to v$. Without it, an early choice can block the
+    maximum flow, and the algorithm may stop with a flow below the true maximum.
 
 2.  Consider the diamond network with `s -> A`, `s -> B`, `A -> t`, and
     `B -> t`, each with capacity `C`, plus `A -> B` with capacity 1. How
     many rounds does Edmonds–Karp take? Why could a version that picks *any*
     augmenting path take `2C` rounds?
 
-    **TODO**
+    **Answer:** Edmonds–Karp takes 2 augmenting rounds: first $s \to A \to t$,
+    then $s \to B \to t$, each with bottleneck $C$. A third BFS finds no path.
+    Because it always chooses a fewest-edge path, it never uses the length-3
+    path $s \to A \to B \to t$. A version that picks that path first pushes only
+    1 unit, and a bad sequence of such choices can push 1 unit per round for
+    about $2C$ rounds.
 
 3.  Edmonds–Karp performs `O(VE)` rounds, and each call to `bfs_path` may
     scan the whole matrix. Give the total running time.
 
-    **TODO**
+    **Answer:** Each of the $O(VE)$ rounds runs a BFS that scans the matrix,
+    which takes $O(V^2)$ time. The total is $O(VE \cdot V^2) = O(V^3 E)$.
 
 ---
 

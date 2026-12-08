@@ -20,8 +20,43 @@ def bfs_path(residual, source, sink):
 
 def edmonds_karp(capacity, source, sink):
     """Return the maximum flow value and a matching flow matrix."""
-    # TODO 3.2: implement the corresponding README pseudocode
-    raise NotImplementedError("Complete edmonds_karp")
+    n = len(capacity)
+    residual = []
+    for u in range(n):
+        residual.append(capacity[u][:])
+
+    total = 0
+    parent = bfs_path(residual, source, sink)
+    while parent is not None:
+        bottleneck = residual[parent[sink]][sink]
+        v = sink
+        while v != source:
+            u = parent[v]
+            if residual[u][v] < bottleneck:
+                bottleneck = residual[u][v]
+            v = u
+
+        v = sink
+        while v != source:
+            u = parent[v]
+            residual[u][v] = residual[u][v] - bottleneck
+            residual[v][u] = residual[v][u] + bottleneck
+            v = u
+
+        total = total + bottleneck
+        parent = bfs_path(residual, source, sink)
+
+    flow = []
+    for u in range(n):
+        row = []
+        for v in range(n):
+            amount = capacity[u][v] - residual[u][v]
+            if amount < 0:
+                amount = 0
+            row.append(amount)
+        flow.append(row)
+
+    return total, flow
 
 
 if __name__ == "__main__":

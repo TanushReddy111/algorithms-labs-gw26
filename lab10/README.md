@@ -23,8 +23,8 @@ algorithm.
 | `min_priority_queue.py` | Provided priority queue |
 | `lab_checks.py` | Provided automated checks |
 
-- [ ] Part 1: Trace and implement Prim's algorithm.
-- [ ] Part 2: Trace and implement Dijkstra's algorithm, then compare the two.
+- [x] Part 1: Trace and implement Prim's algorithm.
+- [x] Part 2: Trace and implement Dijkstra's algorithm, then compare the two.
 
 Vertices are numbered `0` through `n - 1`. Each entry in `graph[u]` is a
 pair `(v, weight)`. For an undirected edge, both directions appear in the
@@ -117,14 +117,20 @@ using its two endpoint labels.
 
 | Vertex removed | Edge added | `key[D]` | `key[E]` |
 |---|---|---|---|
-| `B` | TODO | TODO | TODO |
-| `C` | TODO | TODO | TODO |
-| `D` | TODO | TODO | TODO |
+| `B` | `A--B` (2) | 4 | inf |
+| `C` | `B--C` (1) | 4 | 6 |
+| `D` | `B--D` (4) | 4 | 6 |
 
-1. Which vertex becomes `C`'s parent, and what causes the change? 
+1. Which vertex becomes `C`'s parent, and what causes the change?
+
+   **Answer:** `B` becomes `C`'s parent. Removing `B` finds the edge `B--C`
+   with weight 1, which is lighter than the key of 3 that `A--C` gave `C`. 
 
 
-2. After removing `E`, what are the tree's four edges and total weight? 
+2. After removing `E`, what are the tree's four edges and total weight?
+
+   **Answer:** The tree edges are `A--B`, `B--C`, `B--D`, and `C--E`. Their
+   total weight is 2 + 1 + 4 + 6 = 13. 
 
 
 
@@ -199,14 +205,15 @@ after each check, including checks that leave them unchanged.
 
 | Edge checked | Candidate | Distance of `v` | Parent of `v` |
 |---|---|---|---|
-| `B -> C` | TODO | TODO | TODO |
-| `C -> D` | TODO | TODO | TODO |
-| `C -> E` | TODO | TODO | TODO |
-| `D -> E` | TODO | TODO | TODO |
+| `B -> C` | 2 + 1 = 3 | 3 | `A` (unchanged, since 3 is not less than 3) |
+| `C -> D` | 3 + 5 = 8 | 6 | `B` (unchanged, since 8 is not less than 6) |
+| `C -> E` | 3 + 6 = 9 | 9 | `C` |
+| `D -> E` | 6 + 7 = 13 | 9 | `C` (unchanged, since 13 is not less than 9) |
 
 Give the final distance array and the shortest path from `A` to `E`:
 
- **TODO**
+`distance = [0, 2, 3, 6, 9]` for `A` through `E`. The shortest path is
+`A -> C -> E`, with length 9.
 
 ### 2.2 Implementation
 
@@ -221,13 +228,27 @@ undirected graphs, including graphs with unreachable vertices.
 
 1. Change only the weight of `A--C` to `2.5`. Starting from `A`, what is
    `C`'s parent under each algorithm? What quantity does each algorithm
-   minimize? 
+   minimize?
+
+   **Answer:** Prim's parent of `C` becomes `B`. After `B` is removed, the
+   edge `B--C` (weight 1) beats the edge `A--C` (now 2.5). Dijkstra keeps
+   `A` as `C`'s parent, since the direct route has length 2.5, while
+   `A--B--C` has length 2 + 1 = 3. Prim minimizes the weight of each new tree
+   edge, so its total is the MST weight. Dijkstra minimizes the total length
+   of the route from the source. 
 
 
 2. Consider the directed edges `S -> A: 2`, `S -> B: 5`, and `B -> A: -4`.
    Starting from `S`, which distance does Dijkstra finalize too early?
    Give the actual shortest distance and explain why the negative edge
    causes a problem.
+
+   **Answer:** Dijkstra finalizes `A` at distance 2, because `A` (2) is
+   closer than `B` (5) when the queue is processed. The actual shortest
+   distance is `S -> B -> A = 5 + (-4) = 1`. Dijkstra assumes that no later
+   route can beat a finalized distance, which holds only when all weights are
+   nonnegative. The negative edge `B -> A` lowers `A` after `A` was already
+   finalized.
 
 
 3. Let `V` and `E` be the numbers of vertices and edges. For the provided
@@ -237,6 +258,19 @@ undirected graphs, including graphs with unreachable vertices.
    auxiliary space bounds. Exclude the input graph from space. What is
    the time bound if finding the minimum instead scans an unsorted array
    of vertices?
+
+   **Answer:** Both algorithms remove each of the $V$ vertices once, at
+   $O(\log V)$ each. Each edge is checked once, when its tail is removed.
+   That is at most $2E$ checks for an undirected graph, and each check may
+   call `decrease_key` once at $O(\log V)$.
+
+   - **Prim:** $O(V + E \log V)$ time, which is $O(E \log V)$ for a connected
+     graph. Auxiliary space is $O(V)$ for `key`, `parent`, and the queue.
+   - **Dijkstra:** $O(V + E \log V)$ time and $O(V)$ auxiliary space, with the
+     same counts.
+
+   With an unsorted array, each extract-min scans $O(V)$ vertices, and each
+   decrease costs $O(1)$. Both algorithms then take $O(V^2 + E)$ time.
 
 
 ---

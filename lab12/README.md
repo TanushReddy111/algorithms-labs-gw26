@@ -21,8 +21,8 @@ another? In each problem, the table stores answers that later updates reuse.
 | `dynamic_programming.py` | Two implementation TODOs |
 | `lab_checks.py` | Provided checks |
 
-- [ ] Trace and implement Floyd–Warshall.
-- [ ] Trace and implement edit distance.
+- [x] Trace and implement Floyd–Warshall.
+- [x] Trace and implement edit distance.
 
 ---
 
@@ -84,13 +84,14 @@ candidate. Use values available in that round.
 
 | Round | Entry | Old value | Candidate | New value |
 |---|---|---|---|---|
-| `B` | `A -> C` | 7 | TODO | TODO |
-| `C` | `A -> D` | infinity | TODO | TODO |
-| `C` | `B -> D` | infinity | TODO | TODO |
+| `B` | `A -> C` | 7 | 3 + 2 = 5 | 5 |
+| `C` | `A -> D` | infinity | 5 + 1 = 6 | 6 |
+| `C` | `B -> D` | infinity | 2 + 1 = 3 | 3 |
 
 Give a shortest path from `A` to `D` and its length. 
 
-[**TODO**]
+**Answer 1.1:** A shortest path is $A \to B \to C \to D$, with length
+$3 + 2 + 1 = 6$.
 
 ### 1.2 Implementation and analysis
 
@@ -104,7 +105,14 @@ negative cycle exists. An empty matrix returns `[]`.
 
 **TODO 1.3:** Derive the time and auxiliary space bounds from the loops
 and copied matrix. Explain why a route found through `B` can be reused
-in the later `C` round. 
+in the later `C` round.
+
+**Answer 1.3:** The triple loop runs $n^3$ times, so the time is $\Theta(n^3)$.
+The copied matrix uses $\Theta(n^2)$ auxiliary space. After round `B`,
+`distance[A][C]` already holds the route through `B`. In round `C`, that value
+is extended by `C -> D`, so the route $A \to B \to C \to D$ is found without
+searching again. Each round allows one more intermediate vertex, building on
+the best routes found so far.
 
 
 
@@ -158,11 +166,16 @@ Use `a = "cat"` and `b = "cut"`. The first two rows are provided.
 |---|---|---|---|---|
 | Empty | 0 | 1 | 2 | 3 |
 | c | 1 | 0 | 1 | 2 |
-| ca | 2 | TODO | TODO | TODO |
-| cat | 3 | TODO | TODO | TODO |
+| ca | 2 | 1 | 1 | 2 |
+| cat | 3 | 2 | 2 | 1 |
 
 **TODO 2.1:** Fill the six cells. For `dp[2][2]`, show all three candidate
-costs and identify the operation that produces the minimum. 
+costs and identify the operation that produces the minimum.
+
+**Answer 2.1:** For `dp[2][2]`, `a[1]` is `a` and `b[1]` is `u`. Deleting
+gives $dp[1][2] + 1 = 1 + 1 = 2$. Inserting gives $dp[2][1] + 1 = 1 + 1 = 2$.
+Substituting gives $dp[1][1] + 1 = 0 + 1 = 1$. The minimum is 1, produced by
+substituting `a` with `u`. 
 
 ### 2.2 Implementation and analysis
 
@@ -172,6 +185,12 @@ Empty strings are valid inputs. Character comparisons are case-sensitive.
 **TODO 2.3:** Derive time and space bounds for lengths `m` and `n`.
 Explain why transforming an empty string into a nonempty string requires
 a nonzero base-case value.
+
+**Answer 2.3:** The table has $(m+1)(n+1)$ cells, each computed in $O(1)$
+time, so the time and space are both $\Theta(mn)$. The base cases count edits:
+$dp[i][0] = i$ means deleting $i$ characters. Turning an empty string into a
+nonempty string needs one insertion per character, so $dp[0][j] = j$. A zero
+there would claim that an empty string can become `"abc"` for free.
 
 ---
 
